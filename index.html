@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Person 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+
+<!-- Confetti Library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    color: #5a3e66;
+    overflow-x: hidden;
+    background: linear-gradient(135deg, #ffd6e8, #e0c3fc, #ffb6c1, #fcd1d1);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.slider {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+}
+
+.slide {
+    width: 100%;
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    box-sizing: border-box;
+    transition: all 0.8s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.slide.active {
+    display: flex;
+}
+
+h1 {
+    font-family: 'Pacifico', cursive;
+    font-size: 3em;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.3s;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+}
+
+button:hover {
+    transform: scale(1.1);
+}
+
+/* Specific buttons */
+#yesBtn {
+    background: linear-gradient(135deg, #ff8fb1, #ff5fa2);
+    color: white;
+}
+
+#noBtn {
+    background: linear-gradient(135deg, #ccc, #999);
+    color: white;
+    position: relative;
+}
+
+/* Letter and gallery */
+.letter {
+    max-width: 700px;
+    background: rgba(255,255,255,0.6);
+    padding: 25px;
+    border-radius: 25px;
+    line-height: 1.6;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+/* GALLERY */
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 25px;
+    max-width: 1000px;
+    margin-top: 30px;
+}
+
+.photo {
+    background: white;
+    padding: 15px 15px 25px 15px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    opacity: 0; /* hidden initially */
+    transform: rotate(var(--rotate, 0deg)) scale(0.9);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.photo.show {
+    opacity: 1;
+    transform: rotate(var(--rotate, 0deg)) scale(1);
+}
+
+.photo img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.caption {
+    font-family: 'Pacifico', cursive;
+    margin-top: 10px;
+    font-size: 16px;
+    color: #a45c8a;
+}
+
+/* Floating hearts */
+.hearts {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.heart {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: pink;
+    transform: rotate(-45deg);
+    animation: float 5s linear infinite;
+}
+
+.heart::before,
+.heart::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: pink;
+    border-radius: 50%;
+}
+
+.heart::before { top: -7.5px; left: 0; }
+.heart::after { top: 0; left: 7.5px; }
+
+@keyframes float {
+    0% { transform: translateY(100vh) rotate(-45deg); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-10vh) rotate(-45deg); opacity: 0; }
+}
+
+/* Music button */
+#musicBtn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+    font-size: 24px;
+    background: pink;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    color: white;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+@media(max-width: 600px){
+    h1 { font-size: 2em; }
+    .photo img { height: 140px; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" src="music.mpeg" loop></audio>
+
+<!-- Floating hearts container -->
+<div class="hearts"></div>
+
+<!-- Music play/pause button -->
+<button id="musicBtn" onclick="toggleMusic()">🎵</button>
+
+<div class="slider">
+
+<!-- SLIDE 1 -->
+<section class="slide active">
+    <h1>Hi My Paulll 💖</h1>
+    <h2>Will You Be My Valentine?</h2>
+    <button id="yesBtn" onclick="nextSlide(); startMusic()">Yessss 💕</button>
+    <button id="noBtn">No 😢</button>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+    <h1>My Love Letter 💌</h1>
+    <div class="letter">
+        <!-- EDIT YOUR LOVE LETTER HERE -->
+        <br><br>
+        Happy Valentines day Paulllllll I couldn't really do much I don't even know if you will like this😭 but I thought it will be really cute. You did soo much for me got me soo many things and I literally didn't do anything so im reallyyyy sorryyyy😭😭. Thank you soooo much for doing everything for me, you just being with me makes my dayyy. You make me really happy and i will be forever grateful for you. Thank you for always showing your love, care and affection towards me. Thank you for bearing with me as well😭🙏. I love you as a friend as a person and in wholeeeeeeeeeeeeeeee I love you very much 🥰❤️💕💖 
+    </div>
+    <button onclick="nextSlide()">Next ➡</button>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide">
+    <h1>MY FAVS OF US AND YOU❤️ 📸</h1>
+
+    <div class="gallery">
+
+        <div class="photo"><img src="photo1.jpeg"><p class="caption">WEARING YOUR HOODIE🥰</p></div>
+        <div class="photo"><img src="photo2.jpeg"><p class="caption">MY BDAYYYY</p></div>
+        <div class="photo"><img src="photo3.jpeg"><p class="caption">OUR FIRST DATE💕</p></div>
+        <div class="photo"><img src="photo4.jpeg"><p class="caption">MY BABY</p></div>
+        <div class="photo"><img src="photo5.jpeg"><p class="caption">SO ADORABLE😘</p></div>
+        <div class="photo"><img src="photo6.jpeg"><p class="caption">OHH MY GOD SOO FINEEEE😩</p></div>
+        <div class="photo"><img src="photo7.jpeg"><p
+class="caption">LOOK AT YOUUU</p></div>
+        <div class="photo"><img src="photo8.jpeg"><p class="caption">YOUR FAV PIC</p></div>
+        <div class="photo"><img src="photo9.jpeg"><p class="caption">MY FAV PIC</p></div>
+        <div class="photo"><img src="photo10.jpeg"><p class="caption">US 🐻🐼</p></div>
+
+    </div>
+
+    <button onclick="nextSlide()">Next ➡</button>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide">
+    <h1>Things I Love About You 💖</h1>
+    <div class="letter">
+        ❤️ My teddy is very caring <br>
+        ❤️ My teddy is sooo cute and squishy😚 <br>
+        ❤️ My teddy always know what i need and what is going on with me <br>
+        ❤️ My teddy listens to me properly <br>
+        ❤️ My teddy is retarded like me☺️ <br>
+        ❤️ My teddy makes me supper happy <br>
+        ❤️ My teddy existing is enough <br>
+    </div>
+    <button onclick="nextSlide()">Next ➡</button>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide">
+    <h1>Will You Go On A Date With Me? 🌹</h1>
+    <button onclick="celebrate()">YESSSS 😍</button>
+</section>
+
+</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll(".slide");
+const musicBtn = document.getElementById("musicBtn");
+
+function nextSlide() {
+    slides[currentSlide].classList.remove("active");
+    currentSlide++;
+    if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+    slides[currentSlide].classList.add("active");
+
+    // Show gallery photos one by one
+    if (slides[currentSlide].querySelector(".gallery")) showGalleryPhotos();
+}
+
+function celebrate(){
+    alert("HEHEHEH MWAHHHHHH YOUR MINEEE🥰😘💖");
+
+    // Confetti
+    var duration = 5 * 1000;
+    var end = Date.now() + duration;
+    (function frame() {
+        confetti({
+            particleCount: 3,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 },
+            colors: ['#ff69b4','#ffb6c1','#ff1493','#ffc0cb','#e75480']
+        });
+        confetti({
+            particleCount: 3,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 },
+            colors: ['#ff69b4','#ffb6c1','#ff1493','#ffc0cb','#e75480']
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+}
+
+function startMusic(){
+    document.getElementById("bgMusic").play();
+}
+
+function toggleMusic() {
+    const audio = document.getElementById("bgMusic");
+    if(audio.paused) audio.play();
+    else audio.pause();
+}
+
+function showGalleryPhotos() {
+    const photos = document.querySelectorAll(".gallery .photo");
+    photos.forEach((photo, index) => {
+        // Random slight rotation
+        const rotate = (Math.random() * 6 - 3).toFixed(2);
+        photo.style.setProperty('--rotate', `${rotate}deg`);
+        setTimeout(() => {
+            photo.classList.add("show");
+        }, index * 300);
+    });
+}
+
+// Floating hearts
+for(let i=0;i<20;i++){
+    let heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+    document.querySelector(".hearts").appendChild(heart);
+}
+
+// Moving No button
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("mouseover", () => {
+    const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+    const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+    noBtn.style.position = "absolute";
+});
+</script>
+
+</body>
+</html>
